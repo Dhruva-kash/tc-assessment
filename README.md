@@ -21,7 +21,7 @@ records, and every finding points back to the source file, its SHA-256 hash and 
 ## Quick start
 
 ```bash
-python -m tc_assessment scan --model-dir "C:/SIEMENSOG/tc2406/tc_data/model" --bmide-project "C:/SIEMENSOG/tc2406/BMIDE/a5workshop" --bmide-project "C:/SIEMENSOG/tc2406/BMIDE/a3dhruva" --environment-name "DHRUVA local" --output output
+python -m tc_assessment scan --model-dir "<TC_DATA>/model" --bmide-project "<BMIDE_WORKSPACE>/<project1>" --bmide-project "<BMIDE_WORKSPACE>/<project2>" --environment-name "<environment name>" --output output
 ```
 
 ### Dashboard and shareable exe
