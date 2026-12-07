@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+build/
+dist/
+# real scan results from a Teamcenter server
+output/
+output_backup_*/
+.env.example

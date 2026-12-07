@@ -1,0 +1,22 @@
+[project]
+name = "tc-assessment"
+version = "1.0.0"
+description = "Read-only Teamcenter configuration assessment and inventory (BMIDE templates + optional JSON SOA verification)"
+requires-python = ">=3.10"
+dependencies = []  # standard library only
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+tc-assessment = "tc_assessment.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tc_assessment*"]

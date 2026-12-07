@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC Assessment</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f2f1ed;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --line: #e1e0d9; --ring: rgba(11,11,11,0.10);
+  --accent: #2a78d6; --accent-ink: #ffffff;
+  --good: #0ca30c; --good-text: #006300; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --line: #2c2c2a; --ring: rgba(255,255,255,0.10);
+    --accent: #3987e5; --good-text: #0ca30c; --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --line: #2c2c2a; --ring: rgba(255,255,255,0.10);
+  --accent: #3987e5; --good-text: #0ca30c; --shadow: none; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header.bar h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header.bar .spacer { flex: 1; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+h3 { font-size: 13px; margin: 16px 0 8px; font-weight: 600; color: var(--ink-2); }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+.muted { color: var(--muted); } .small { font-size: 12px; } .ink2 { color: var(--ink-2); }
+button, .btn { font: inherit; border: 1px solid var(--ring); background: var(--surface-2); color: var(--ink);
+  padding: 7px 14px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex;
+  align-items: center; gap: 6px; }
+button:hover, .btn:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+label { display: block; font-weight: 500; margin: 14px 0 4px; }
+input[type=text], input[type=password], input[type=url], textarea, select {
+  width: 100%; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; }
+textarea { min-height: 60px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.urlrow { display: flex; gap: 8px; } .urlrow input { flex: 1; min-width: 0; }
+#urlStatus { font-size: 13px; margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.check { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; margin: 6px 0; }
+.check input { margin-top: 3px; }
+.toggle { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 4px 0 0; }
+details > summary { cursor: pointer; font-weight: 600; margin-top: 16px; }
+.err { background: color-mix(in srgb, var(--critical) 12%, transparent); border: 1px solid var(--critical);
+  border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 10px 14px;
+  margin-bottom: 16px; border: 1px solid var(--line); background: var(--surface); }
+.banner.warn { border-color: var(--warning); } .banner.bad { border-color: var(--critical); }
+.banner.ok { border-color: var(--good); }
+.lock { display: flex; gap: 8px; font-size: 12px; color: var(--ink-2); background: var(--surface-2);
+  border-radius: 8px; padding: 8px 10px; margin-top: 14px; }
+/* status: icon + label, colour never alone */
+.st { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; white-space: nowrap; }
+.st i { font-style: normal; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: #fff; }
+.st.good i { background: var(--good); } .st.warning i { background: var(--warning); color: #0b0b0b; }
+.st.serious i { background: var(--serious); } .st.critical i { background: var(--critical); }
+.st.neutral i { background: var(--muted); }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+/* facts + tiles */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 20px; }
+.facts div b { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.facts div span { word-break: break-word; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: var(--radius); padding: 14px 16px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; min-height: 108px; }
+.tile .lbl { font-size: 12px; color: var(--ink-2); }
+.tile .val { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.tile .val.null { color: var(--muted); font-size: 22px; }
+.tile .basis { font-size: 11px; color: var(--muted); margin-top: auto; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols > .card { margin-bottom: 0; min-width: 0; }
+main, section, .card { min-width: 0; }
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12px; background: var(--surface); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--surface-2); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--surface-2);
+  padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+.empty { color: var(--muted); padding: 14px 10px; }
+td code, td .st { white-space: nowrap; word-break: normal; }
+/* tabs */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tabs button { border: none; background: none; border-bottom: 2px solid transparent; border-radius: 0;
+  padding: 8px 12px; color: var(--ink-2); }
+.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.tabs .count { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.find-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.find-row input { max-width: 320px; }
+/* progress */
+.spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+.log { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-2);
+  background: var(--surface-2); border-radius: 8px; padding: 10px; margin-top: 14px; max-height: 220px;
+  overflow: auto; white-space: pre-wrap; }
+.hidden { display: none !important; }
+@media (max-width: 1060px) { .cols { grid-template-columns: 1fr; } }
+@media (max-width: 820px) {
+  main { padding: 16px; } header.bar { padding: 10px 16px; flex-wrap: wrap; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media print {
+  header.bar, #setup, .no-print { display: none !important; }
+  body { background: #fff; } .card, .tile { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Teamcenter Assessment</h1>
+  <span id="topStatus"></span>
+  <span class="spacer"></span>
+  <button id="btnNew" class="hidden">New scan</button>
+  <label class="btn" style="margin:0;font-weight:400" title="Open a teamcenter_assessment.json from an earlier scan">
+    Open report…<input id="fileOpen" type="file" accept=".json,application/json" class="hidden">
+  </label>
+  <button id="btnTheme" title="Switch light / dark">◐</button>
+  <button id="btnQuit" title="Stop the dashboard">Quit</button>
+</header>
+
+<main>
+  <!-- ======================= SETUP ======================= -->
+  <section id="setup">
+    <form id="scanForm" class="card" autocomplete="off" novalidate>
+      <h2>1. Where is the Teamcenter data model?</h2>
+      <label for="modelDir">Deployed model folder (TC_DATA\model)</label>
+      <input id="modelDir" type="text" list="modelDirList" placeholder="C:\Siemens\Teamcenter\tc_data\model" required>
+      <datalist id="modelDirList"></datalist>
+      <div class="hint" id="modelHint">Must contain <code>master.xml</code>. Found folders are listed as suggestions.</div>
+
+      <label>BMIDE projects to compare (optional)</label>
+      <div id="projectList" class="small"></div>
+      <textarea id="projectExtra" placeholder="Other BMIDE project folders, one per line"></textarea>
+      <div class="hint">Used only to spot changes that are not deployed yet. They never change the counts.</div>
+
+      <h2 style="margin-top:24px">2. Check against the live server</h2>
+      <label class="toggle" for="live"><input id="live" type="checkbox" checked aria-describedby="liveHint"> Log in to Teamcenter and verify the results</label>
+      <div class="hint" id="liveHint">Adds the server version, revision selection rules, and confirms that custom types exist on the server. Read-only.</div>
+      <div id="liveFields">
+        <label for="tcUrl">Teamcenter web tier URL</label>
+        <div class="urlrow">
+          <input id="tcUrl" type="text" placeholder="Found automatically, e.g. http://server:8080/tc" aria-describedby="urlStatus">
+          <button type="button" id="btnFind">Find server</button>
+        </div>
+        <div id="urlStatus" role="status" aria-live="polite"></div>
+        <div class="grid2">
+          <div><label for="user">User name</label><input id="user" type="text" autocomplete="username"></div>
+          <div><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password"></div>
+          <div><label for="group">Group <span class="muted">(optional)</span></label><input id="group" type="text"></div>
+          <div><label for="role">Role <span class="muted">(optional)</span></label><input id="role" type="text"></div>
+        </div>
+        <div class="lock"><span aria-hidden="true">🔒</span><span>Your login is used once for this scan and kept only in memory on this computer.
+          It is never saved, logged or written to the reports. A read-only account is enough.</span></div>
+      </div>
+
+      <details>
+        <summary>Advanced options</summary>
+        <label for="stdT">Treat these templates as standard (comma-separated)</label>
+        <input id="stdT" type="text">
+        <label for="custT">Treat these templates as custom (comma-separated)</label>
+        <input id="custT" type="text">
+        <div class="grid2">
+          <div><label for="envName">Environment name</label><input id="envName" type="text"></div>
+          <div><label for="outRoot">Save results under</label><input id="outRoot" type="text"></div>
+        </div>
+        <div class="hint">Each scan is saved in its own <code>scan_YYYYMMDD_HHMMSS</code> folder, so earlier results are kept.</div>
+        <label class="toggle" for="insecureTls"><input id="insecureTls" type="checkbox"> Accept the server's HTTPS certificate without checking it</label>
+        <div class="hint">Only for internal servers with a self-signed certificate. Leave it off otherwise.</div>
+      </details>
+
+      <div id="formErr" class="err hidden" role="alert"></div>
+      <div style="margin-top:20px; display:flex; gap:10px; align-items:center">
+        <button class="primary" type="submit" id="btnRun">Run scan</button>
+        <span class="muted small">Usually takes under a minute.</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ======================= RUNNING ======================= -->
+  <section id="running" class="hidden">
+    <div class="card" style="display:flex; gap:18px; align-items:flex-start">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="flex:1">
+        <h2 id="runTitle" style="margin-bottom:2px">Scanning…</h2>
+        <div class="muted" id="runElapsed" aria-live="polite"></div>
+        <div class="log" id="runLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= RESULTS ======================= -->
+  <section id="results" class="hidden">
+    <div id="banners"></div>
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px">
+        <h2 style="margin:0">Environment</h2><span id="overall"></span>
+        <span class="spacer" style="flex:1"></span>
+        <span class="no-print" id="downloads"></span>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+
+    <h2>Summary counts</h2>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="cols">
+      <div class="card"><h2>Category status</h2><div class="tbl-wrap" id="catTable"></div></div>
+      <div class="card"><h2>Live server checks</h2><div class="tbl-wrap" id="liveBox"></div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Findings</h2>
+      <div class="tbl-wrap" id="findings"></div>
+    </div>
+
+    <div class="card">
+      <h2>Inventory details</h2>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="find-row no-print"><input id="tblFilter" type="text" placeholder="Filter rows…" aria-label="Filter rows"></div>
+      <div class="tbl-wrap" id="tabBody"></div>
+    </div>
+
+    <div class="card">
+      <h2>Validation checks</h2>
+      <div class="tbl-wrap" id="checks"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const TOKEN = "__TOKEN__";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = (path, opts = {}) => fetch(path, {...opts, headers: {"X-Token": TOKEN, "Content-Type": "application/json", ...(opts.headers||{})}});
+const show = (id) => ["setup","running","results"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+const splitList = (s) => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+const fmtNum = (v) => v === null || v === undefined ? "—" : Number(v).toLocaleString();
+const fmtVal = (v) => {
+  if (v === null || v === undefined || v === "") return '<span class="muted">—</span>';
+  if (Array.isArray(v)) return v.length ? v.map(x => typeof x === "object" ? esc(x.name || x.value || x.type || JSON.stringify(x)) : esc(x)).join(", ") : '<span class="muted">—</span>';
+  if (typeof v === "object") return esc(v.name || JSON.stringify(v));
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  return esc(v);
+};
+const fmtTime = (s) => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString(); };
+
+/* status → icon + label (colour never alone) */
+const STATUS = {
+  completed: ["good","✓","Completed"], passed: ["good","✓","Passed"], ok: ["good","✓","OK"], present: ["good","✓","Present"],
+  partial: ["warning","!","Partial"], warnings: ["warning","!","Warnings"], warning: ["warning","!","Warning"],
+  not_applicable: ["neutral","–","Not applicable"], skipped: ["neutral","–","Skipped"], not_run: ["neutral","–","Not run"],
+  failed: ["critical","✕","Failed"], error: ["critical","✕","Error"], missing: ["critical","✕","Missing"],
+  authentication_failed: ["critical","✕","Login failed"], unavailable: ["critical","✕","Server unreachable"],
+  credentials_missing: ["critical","✕","No credentials"], permission_denied: ["serious","!","No permission"],
+  blocked_not_read_only: ["serious","!","Blocked"],
+};
+function st(key, label) {
+  const [cls, icon, text] = STATUS[key] || ["neutral","•", String(key).replace(/_/g," ")];
+  return `<span class="st ${cls}"><i aria-hidden="true">${icon}</i>${esc(label || text)}</span>`;
+}
+
+/* ---------------- theme ---------------- */
+try { const t = localStorage.getItem("tcTheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$("btnTheme").onclick = () => {
+  const cur = document.documentElement.dataset.theme ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("tcTheme", next); } catch (e) {}
+};
+
+/* ---------------- setup ---------------- */
+async function loadDefaults() {
+  try {
+    const d = await (await api("/api/defaults")).json();
+    $("modelDir").value = d.model_dir || "";
+    $("modelDirList").innerHTML = d.model_dir_candidates.map(p => `<option value="${esc(p)}">`).join("");
+    if (!d.model_dir_candidates.length) $("modelHint").innerHTML = "No model folder was found automatically. Paste the path to <code>TC_DATA\\model</code> (it contains <code>master.xml</code>).";
+    $("projectList").innerHTML = d.bmide_project_candidates.length
+      ? d.bmide_project_candidates.map((p, i) => `<label class="check"><input type="checkbox" class="proj" value="${esc(p)}" checked id="proj${i}"><code>${esc(p)}</code></label>`).join("")
+      : '<div class="muted">No BMIDE projects found next to the model folder.</div>';
+    $("tcUrl").value = d.tc_url || "";
+    findServer(true);
+    $("stdT").value = (d.standard_templates || []).join(", ");
+    $("envName").value = d.environment_name || "";
+    $("outRoot").value = d.output_root || "";
+  } catch (e) { formError("Could not load defaults: " + e); }
+}
+/* ---------------- server discovery ---------------- */
+let FIND_SEQ = 0, URL_EDITED = false;
+async function findServer(auto) {
+  const seq = ++FIND_SEQ, typed = $("tcUrl").value.trim();
+  $("urlStatus").innerHTML = '<span class="muted">Looking for the Teamcenter server on this computer…</span>';
+  $("btnFind").disabled = true;
+  try {
+    const q = new URLSearchParams({model_dir: $("modelDir").value.trim(), url: typed,
+                                   insecure_tls: $("insecureTls").checked ? "1" : "0"});
+    const r = await (await api("/api/discover?" + q)).json();
+    if (seq !== FIND_SEQ) return;
+    const typedHit = r.tried.find(t => t.source === "entered");
+    if (typedHit && typedHit.ok) return urlOk(typedHit, "The address answers as a Teamcenter web tier.");
+    if (r.found.length) {
+      const best = r.found[0];
+      if (!typed || !URL_EDITED || !auto) $("tcUrl").value = best.url;
+      const why = typedHit ? `“${typed}” did not answer (${typedHit.result}). ` : "";
+      return urlOk(best, why + `Found it in ${best.source}.`);
+    }
+    $("urlStatus").innerHTML = st("warning", "Server not found") + `<span class="muted">${esc(
+      (typedHit ? `“${typed}”: ${typedHit.result}. ` : "") +
+      "Enter the address you use for Teamcenter, e.g. http://server:8080/tc (ask your Teamcenter admin), or untick the live check.")}</span>`;
+  } catch (e) {
+    if (seq === FIND_SEQ) $("urlStatus").innerHTML = `<span class="muted">Automatic search failed: ${esc(e)}</span>`;
+  } finally { if (seq === FIND_SEQ) $("btnFind").disabled = false; }
+}
+function urlOk(hit, msg) {
+  $("urlStatus").innerHTML = st("ok", "Teamcenter found") + `<span class="muted">${esc(msg)}</span>` +
+    (hit.sso ? st("warning", "Single Sign-On") + '<span class="muted">This server uses SSO. If the password login is refused, untick the live check and scan the template files only.</span>' : "");
+}
+$("btnFind").onclick = () => findServer(false);
+$("tcUrl").oninput = () => { URL_EDITED = true; };
+$("tcUrl").onchange = () => { if ($("tcUrl").value.trim()) findServer(false); };
+$("modelDir").addEventListener("change", () => findServer(true));
+
+function formError(msg) { const el = $("formErr"); el.textContent = msg || ""; el.classList.toggle("hidden", !msg); }
+$("live").onchange = () => $("liveFields").classList.toggle("hidden", !$("live").checked);
+
+$("scanForm").onsubmit = async (ev) => {
+  ev.preventDefault(); formError("");
+  const live = $("live").checked;
+  if (!$("modelDir").value.trim()) return formError("Enter the deployed model folder.");
+  if (live && (!$("user").value || !$("pwd").value)) return formError("Enter your Teamcenter user name and password, or untick the live check.");
+  const projects = [...document.querySelectorAll(".proj:checked")].map(c => c.value).concat(splitList($("projectExtra").value));
+  const body = {
+    model_dir: $("modelDir").value.trim(), bmide_projects: projects, live,
+    tc_url: $("tcUrl").value.trim(), username: $("user").value, password: $("pwd").value,
+    group: $("group").value.trim(), role: $("role").value.trim(), insecure_tls: $("insecureTls").checked,
+    standard_templates: splitList($("stdT").value), custom_templates: splitList($("custT").value),
+    environment_name: $("envName").value.trim(), output_root: $("outRoot").value.trim(),
+  };
+  $("btnRun").disabled = true;
+  try {
+    const r = await api("/api/scan", {method: "POST", body: JSON.stringify(body)});
+    const res = await r.json();
+    if (!res.ok) { formError(res.error); return; }
+    $("pwd").value = "";  // do not keep the password in the page after it was sent
+    show("running"); poll();
+  } catch (e) { formError("Could not start the scan: " + e); }
+  finally { $("btnRun").disabled = false; }
+};
+
+/* ---------------- running ---------------- */
+async function poll() {
+  let s;
+  try { s = await (await api("/api/status")).json(); }
+  catch (e) { $("runTitle").textContent = "Lost connection to the dashboard window."; return; }
+  $("runElapsed").textContent = s.elapsed_s != null ? `${s.elapsed_s}s elapsed` : "";
+  $("runLog").textContent = (s.messages || []).join("\n");
+  $("runLog").scrollTop = 1e9;
+  if (s.state === "running") return setTimeout(poll, 700);
+  if (s.state === "error") { show("setup"); formError("The scan failed: " + s.error); return; }
+  if (s.state === "done") {
+    const rep = await (await api("/api/report")).json();
+    render(rep, true);
+  }
+}
+
+/* ---------------- results ---------------- */
+const COUNT_LABELS = {
+  custom_item_type_count: "Custom item types", unique_custom_property_count: "Custom properties",
+  type_property_association_count: "Type–property links", custom_lov_definition_count: "Custom LOVs",
+  lov_value_entry_count: "LOV values", naming_rule_count: "Naming rules", sequence_generator_count: "Sequence counters",
+  deep_copy_rule_count: "Deep-copy rules", deep_copy_relationship_instruction_count: "Deep-copy instructions",
+  revision_generation_rule_count: "Revision generation rules", revision_scheme_count: "Revision schemes",
+  revision_selection_rule_count: "Revision selection rules",
+};
+let REPORT = null, TAB = "types";
+
+function render(report, fromServer) {
+  REPORT = report;
+  const a = report.assessment, env = a.environment || {}, lv = a.live_verification || {}, status = a.status || {};
+  show("results"); $("btnNew").classList.remove("hidden");
+  $("topStatus").innerHTML = st(status.overall, "Status: " + (status.overall || "unknown"));
+
+  // banners
+  const b = [];
+  const login = (lv.operations || {})["Core-2011-06-Session/login"];
+  if (!lv.attempted) b.push(["warn", "!", "Live check not run", "Counts come from the deployed template files only. Run a new scan with the live check to verify them against the server."]);
+  else if (!lv.authenticated) {
+    const e = (lv.errors || []).map(x => x.error).join("; ");
+    const ac = lv.address_check || {};
+    const sso = ac.sso ? " This server uses Single Sign-On, which may not accept a password login." : "";
+    if (login === "unavailable")
+      b.push(["bad", "✕", "Could not reach the Teamcenter server",
+        (e || "No answer.") + " The template results below are still valid. Click New scan, then Find server, or enter the address you use for Teamcenter (ask your admin)."]);
+    else
+      b.push(["bad", "✕", "Teamcenter login failed",
+        (e || "The server rejected the login.") + sso + " The template results below are still valid. Check the user name, password, group and role, then run a new scan."]);
+  } else b.push(["ok", "✓", "Verified against the live server", `Logged in and ran ${Object.keys(lv.operations || {}).length} read-only checks.`]);
+  const ac = lv.address_check;
+  if (ac && ac.auto_found && ac.entered)
+    b.push(["warn", "i", "Server address corrected", `“${ac.entered}” did not answer (${ac.entered_result}), so the scan used ${ac.used}, found in this computer's Teamcenter settings.`]);
+  if (status.overall === "partial" && (status.categories_incomplete || []).length)
+    b.push(["warn", "!", "Partial result", `Not fully verifiable: ${status.categories_incomplete.join(", ")}. See Category status for details.`]);
+  if (!fromServer) b.push(["warn", "i", "Viewing a saved report", "Downloads and folder links are available only for scans run in this window."]);
+  $("banners").innerHTML = b.map(([cls, icon, t, msg]) => `<div class="banner ${cls}">${st(cls === "ok" ? "ok" : cls === "bad" ? "failed" : "warning", t)}<span class="ink2">${esc(msg)}</span></div>`).join("");
+
+  // facts
+  const scope = a.scope || {};
+  const facts = [
+    ["Teamcenter version", env.teamcenter_version || "not verified"],
+    ["Site", env.site ? `${env.site.name || ""} (${env.site.id || ""})` : "—"],
+    ["Environment", env.environment_name || "—"],
+    ["Scanned", fmtTime(env.scan_completed_at)],
+    ["Custom templates", (scope.custom_templates || []).join(", ") || "none"],
+    ["Unknown templates", (scope.unknown_templates || []).join(", ") || "none"],
+    ["Standard templates", scope.standard_template_count ?? "—"],
+    ["Model folder", env.model_dir || "—"],
+  ];
+  $("facts").innerHTML = facts.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("");
+  $("overall").innerHTML = st(status.overall, (status.overall || "unknown").replace(/^./, c => c.toUpperCase()));
+
+  const dl = report._dashboard;
+  $("downloads").innerHTML = (fromServer && dl) ? [
+    `<a class="btn" href="/api/file?name=summary&t=${TOKEN}">Summary (.md)</a>`,
+    `<a class="btn" href="/api/file?name=assessment&t=${TOKEN}">Full report (.json)</a>`,
+    `<a class="btn" href="/api/file?name=errors&t=${TOKEN}">Findings (.json)</a>`,
+    `<button id="btnFolder">Open results folder</button>`,
+    `<button onclick="window.print()">Print</button>`].join(" ") : `<button onclick="window.print()">Print</button>`;
+  if ($("btnFolder")) $("btnFolder").onclick = () => api("/api/open-folder", {method: "POST", body: "{}"});
+
+  // tiles
+  const sum = a.summary || {}, basis = a.count_basis || {};
+  $("tiles").innerHTML = Object.keys(COUNT_LABELS).filter(k => k in sum).map(k => {
+    const v = sum[k], bs = typeof basis[k] === "string" ? basis[k] : (basis[k] && basis[k].basis) || "";
+    return `<div class="tile" title="${esc(bs)}"><span class="lbl">${esc(COUNT_LABELS[k])}</span>
+      <span class="val ${v == null ? "null" : ""}">${v == null ? "Not verified" : fmtNum(v)}</span>
+      <span class="basis">${esc(bs)}</span></div>`;
+  }).join("");
+
+  // categories
+  const cats = Object.values(status.categories || {});
+  $("catTable").innerHTML = table(["Category", "Status", ["Found","num"], ["Errors","num"], ["Warnings","num"], "Verified"],
+    cats.map(c => [esc(c.name.replace(/_/g, " ")), st(c.status), fmtNum(c.resources_discovered), fmtNum(c.validation_errors),
+      fmtNum(c.validation_warnings), c.count_verified ? st("ok", "Yes") : st("not_run", "No")]));
+
+  // live
+  if (!lv.attempted) $("liveBox").innerHTML = '<div class="empty">Not run for this scan.</div>';
+  else {
+    const ops = Object.entries(lv.operations || {});
+    $("liveBox").innerHTML = table(["Server call", "Result"], ops.map(([op, r]) => [`<code>${esc(op.split("/").pop())}</code> <span class="muted small">${esc(op.split("/")[0])}</span>`, st(r)]))
+      + (lv.errors && lv.errors.length ? `<h3>Errors</h3>` + lv.errors.map(e => `<div class="small">${st("error", e.operation)} ${esc(e.error)}</div>`).join("") : "");
+  }
+
+  // findings
+  const v = a.validation || {};
+  const fs = [...(v.errors || []), ...(v.warnings || [])];
+  $("findings").innerHTML = fs.length ? table(["Severity", "Finding", "Subject", "Details"], fs.map(f => [
+    st(f.severity === "error" ? "error" : "warning", f.severity === "error" ? "Error" : "Warning"),
+    `<code>${esc(f.code)}</code><div class="muted small">${esc((f.category || "").replace(/_/g, " "))}</div>`,
+    f.subject ? `<code>${esc(f.subject)}</code>` : '<span class="muted">—</span>', esc(f.message)]))
+    : `<div class="empty">${st("ok", "No findings")}</div>`;
+
+  // checks
+  $("checks").innerHTML = table([["#","num"], "Check", "Status", ["Errors","num"], ["Warnings","num"]],
+    (v.checks || []).map(c => [c.check, esc(c.title), st(c.status), fmtNum(c.errors), fmtNum(c.warnings)]))
+    + `<p class="small muted">Schema validation: ${v.schema_validation && v.schema_validation.passed ? "passed" : "failed"} ·
+       Count reconciliation: ${v.count_reconciliation_passed ? "passed" : "failed"} · Reference integrity: ${v.reference_integrity_passed ? "passed" : "failed"}</p>`;
+
+  renderTabs();
+  window.scrollTo(0, 0);
+}
+
+function table(heads, rows) {
+  if (!rows.length) return '<div class="empty">Nothing to show.</div>';
+  const h = heads.map(x => Array.isArray(x) ? `<th class="${x[1]}">${esc(x[0])}</th>` : `<th>${esc(x)}</th>`).join("");
+  const numCols = heads.map(x => Array.isArray(x) && x[1] === "num");
+  return `<table><thead><tr>${h}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols[i] ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function tabDefs() {
+  const a = REPORT.assessment, inv = a.inventory || {}, lv = a.live_verification || {};
+  const typeCheck = Object.fromEntries((lv.type_checks || []).map(t => [t.type, t]));
+  const defs = {
+    types: ["Business object types", inv.custom_business_object_types || [], ["Type", "Display name", "Kind", "Parent", ["Own props","num"], ["Inherited","num"], "Template", "On server"],
+      t => [`<code>${esc(t.internal_name)}</code>`, fmtVal(t.display_name), esc(t.kind), `<code>${esc(t.parent_type)}</code>`,
+        fmtNum((t.direct_properties || []).length), fmtNum(t.inherited_property_count), esc(t.source_template),
+        typeCheck[t.internal_name] ? st(typeCheck[t.internal_name].status) : '<span class="muted">—</span>']],
+    props: ["Properties", inv.custom_properties || [], ["Property", "Owner", "Storage", "Data type", "Required", "LOVs", "Used by"],
+      p => [`<code>${esc(p.internal_name)}</code>`, `<code>${esc(p.owner)}</code>`, esc(p.storage), fmtVal(p.data_type),
+        fmtVal(p.required), fmtVal(p.lov_references), fmtVal(p.mapped_types)]],
+    lovs: ["LOVs", inv.custom_lovs || [], ["LOV", "Type", "Kind", "Usage", ["Values","num"], "Value list", "Attached to"],
+      l => [`<code>${esc(l.internal_name)}</code>`, esc(l.lov_type), esc(l.classification), fmtVal(l.usage), fmtNum(l.value_count ?? (l.values || []).length),
+        fmtVal((l.values || []).map(x => x.value)), fmtVal(l.referenced_properties)]],
+    naming: ["Naming rules", inv.naming_rule_attachments || [], ["Rule", "Pattern", "Type", "Property", "Condition", "Server pattern"],
+      n => { const r = (inv.naming_rules || []).find(x => x.internal_name === n.rule) || {};
+             const sc = (lv.naming_pattern_checks || []).find(x => x.type === n.type && x.property === n.property);
+             return [`<code>${esc(n.rule)}</code>`, fmtVal((r.patterns || []).map(p => p.pattern)), `<code>${esc(n.type)}</code>`, `<code>${esc(n.property)}</code>`,
+               esc(n.condition), sc ? (sc.matches_template ? st("ok", "Matches") : st("warning", "Differs")) : '<span class="muted">—</span>']; }],
+    deepcopy: ["Deep-copy", inv.deep_copy_instructions || [], ["Source type", "Operation", "Relationship", "Other side", "Action", "Condition"],
+      d => [`<code>${esc(d.source_type)}</code>`, esc(d.operation), `<code>${esc(d.relationship)}</code>`, `<code>${esc(d.other_side_type)}</code>`, esc(d.copy_type), esc(d.condition)]],
+    revschemes: ["Revision schemes", inv.revision_schemes || [], ["Revision naming rule", "Initial", "Secondary", "Supplemental", "Skip letters excluded", "Attached to"],
+      s => { const r = x => x ? esc([x.format, x.start].filter(Boolean).join(" from ")) : '<span class="muted">—</span>';
+             return [`<code>${esc(s.name)}</code>`, r(s.initial), r(s.secondary), r(s.supplemental),
+               s.exclude_skip_letters == null ? '<span class="muted">—</span>' : (s.exclude_skip_letters ? "Yes" : "No"),
+               (s.attachments || []).length ? fmtVal(s.attachments.map(x => x.type)) : st("warning", "Not attached")]; }],
+    revsel: ["Revision rules", inv.revision_selection_rules || [], ["Revision selection rule", "Description"],
+      r => [esc(r.name), fmtVal(r.description)]],
+    servertypes: ["Server type checks", lv.type_checks || [], ["Type", "Status", "Server parent", ["Server props","num"], ["Template props","num"], "Missing on server"],
+      t => [`<code>${esc(t.type)}</code>`, st(t.status), `<code>${esc(t.server_parent_type)}</code>`, fmtNum(t.server_property_count), fmtNum(t.template_property_count),
+        (t.custom_properties_missing_on_server || []).length ? st("missing", t.custom_properties_missing_on_server.join(", ")) : st("ok", "None")]],
+    drift: ["BMIDE projects", a.project_sources || [], ["Project", "Folder", "Deployed", "In sync", "Only in project", "Only deployed"],
+      p => { const d = p.drift || {}; return [`<code>${esc(p.name)}</code>`, `<span class="small">${esc(p.project_dir)}</span>`,
+        d.deployed === false || d.deployed === undefined && !("in_sync" in d) ? st("warning", "Not deployed") : st("ok", "Yes"),
+        "in_sync" in d ? (d.in_sync ? st("ok", "Yes") : st("warning", "No")) : '<span class="muted">—</span>',
+        fmtVal(d.added_in_project), fmtVal(d.removed_in_project)]; }],
+    templates: ["Templates", a.templates || [], ["Template", "Display name", "Classification", "Version", "Release"],
+      t => [`<code>${esc(t.name)}</code>`, fmtVal(t.display_name), st(t.classification === "custom" ? "ok" : t.classification === "unknown" ? "warning" : "not_applicable", t.classification),
+        fmtVal(t.template_version), fmtVal(t.active_release)]],
+  };
+  return defs;
+}
+
+function renderTabs() {
+  const defs = tabDefs();
+  if (!defs[TAB]) TAB = "types";
+  $("tabs").innerHTML = Object.entries(defs).map(([k, d]) =>
+    `<button role="tab" aria-selected="${k === TAB}" data-tab="${k}">${esc(d[0])}<span class="count">${d[1].length}</span></button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.tab; renderTabs(); });
+  const [, rows, heads, fn] = defs[TAB];
+  const q = $("tblFilter").value.trim().toLowerCase();
+  const filtered = q ? rows.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+  $("tabBody").innerHTML = table(heads, filtered.map(fn));
+}
+$("tblFilter").oninput = () => REPORT && renderTabs();
+
+/* ---------------- header actions ---------------- */
+$("btnNew").onclick = () => { show("setup"); $("btnNew").classList.add("hidden"); $("topStatus").innerHTML = ""; };
+$("fileOpen").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { const rep = JSON.parse(await f.text()); if (!rep.assessment) throw new Error("not a teamcenter_assessment.json file"); render(rep, false); }
+  catch (e) { alert("Could not open this report: " + e.message); }
+  ev.target.value = "";
+};
+$("btnQuit").onclick = async () => {
+  if (!confirm("Stop the dashboard? Results already saved stay on disk.")) return;
+  try { await api("/api/shutdown", {method: "POST", body: "{}"}); } catch (e) {}
+  document.body.innerHTML = '<main><div class="card"><h2>Dashboard stopped</h2><p class="muted">You can close this tab.</p></div></main>';
+};
+
+/* resume if a scan is already running/finished in this window (page reload) */
+(async () => {
+  await loadDefaults();
+  try {
+    const s = await (await api("/api/status")).json();
+    if (s.state === "running") { show("running"); poll(); }
+    else if (s.state === "done" && s.has_report) render(await (await api("/api/report")).json(), true);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
