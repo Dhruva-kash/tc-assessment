@@ -82,8 +82,6 @@ python -m pip install -e ".[test]"
 | TLS | `TC_VERIFY_TLS` (default on), `TC_CA_BUNDLE` | Verification stays on unless you disable it explicitly |
 | Timeouts and retries | `TC_TIMEOUT_S`, `TC_MAX_RETRIES` | Bounded exponential backoff |
 
-See [.env.example](.env.example). It contains placeholders only.
-
 ### Required permissions
 
 * **Template scan:** read access to `TC_DATA/model` (and to any BMIDE project folders).

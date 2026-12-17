@@ -100,6 +100,5 @@ tc_assessment/         application package (stdlib only)
   sources/ scanners/ services/ live/ report/
 tests/                 pytest suite (synthetic fixtures in conftest.py)
 docs/                  architecture, methodology, test results
-output/                generated assessment outputs
-.env.example           placeholder configuration
+output/                generated assessment outputs (not in the repository)
 ```
